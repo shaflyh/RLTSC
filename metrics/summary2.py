@@ -23,21 +23,14 @@ results = {}
 # Loop through each attribute name and import the corresponding module
 for attr in metrics:
     module = importlib.import_module(f'{map_name}.{attr}')
-    # Extract the attribute name (e.g., 'timeLoss')
     attribute_name = attr.split('_')[1]
     results[attribute_name] = getattr(module, attribute_name)
 
 
 new_list = [item.split('-')[-1] for item in list(results[attribute_name].keys())] 
-print(new_list)
-# df = pd.DataFrame(columns=list(state_names.values()))
 df = pd.DataFrame(index=new_list,
                     columns=list(results.keys()))
 
-print(df)
-# print(results['avg_timeLoss'])
-
-# Get maximum value for each average result
 for metric, values in results.items():
     print(metric)
     # Sort the dictionary keys
@@ -52,7 +45,6 @@ for metric, values in results.items():
             continue
         
         print(file_name)
-        # min_average[file_name] = min(values)
         min_average[file_name] = np.mean(values)
         split = file_name.split('-')
         algorithm = split[0]
@@ -68,15 +60,4 @@ for metric, values in results.items():
 print(df)
 # Save the DataFrame to an Excel file
 save_dir = os.path.join('metrics', map_name, 'summary.xlsx')
-# save_dir2 = os.path.join('metrics', map_name, 'timeLossNoise.xlsx')
 df.to_excel(save_dir, engine='openpyxl')
-# df_n.to_excel(save_dir2, engine='openpyxl')
-# 
-
-# # Print the result
-# sorted_items = sorted(min_average.items(), key=lambda item: item[1])
-# min_average.clear()
-# min_average.update(sorted_items)
-
-# for agent_name, min_value in min_average.items():
-#     print(f"{agent_name}: {min_value}")
