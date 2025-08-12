@@ -1,0 +1,188 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import importlib
+from collections import deque
+import argparse
+import os
+import jakarta.avg_duration
+
+# Create an argument parser
+map_name = 'ingolstadt1.Serangan'
+
+save_dir = 'metrics/ingolstadt1/'
+
+timeLoss = importlib.import_module(f'{map_name}.avg_timeLoss').timeLoss
+duration = importlib.import_module(f'{map_name}.avg_duration').duration
+waitingTime = importlib.import_module(f'{map_name}.avg_waitingTime').waitingTime
+queue = importlib.import_module(f'{map_name}.avg_queue').queue
+
+metrics_data = [queue, timeLoss, duration, waitingTime]
+# metrics_name = ['Average Queue', 'Average Delay',
+#                 'Average Trip Time', 'Average Wait']
+metrics_name = ['Rata-rata Panjang Antrian', 'Rata-rata Waktu Tunda',
+                'Rata-rata Waktu Perjalanan', 'Rata-rata Waktu Tunggu']
+# title_addition = ' Over Episodes'
+
+# title_addition = ' pada Pelatihan Skenario 7 Persimpangan'
+# title_addition = ' pada Pengujian Skenario 7 Persimpangan'
+title_addition = ' pada Skenario 1 Persimpangan dengan Serangan PGD'
+
+# title_addition = ' pada Skenario 7 Persimpangan dengan Gangguan'
+
+# title_addition = ' pada Pelatihan Variasi Nilai κ'
+# title_addition = ' pada Pengujian Variasi Nilai κ'
+# title_addition = ' pada Pengujian Variasi Nilai κ dengan Serangan PGD'
+
+# title_addition = ' pada Pelatihan Skenario Kota Jakarta'
+# title_addition = ' pada Pengujian Skenario Kota Jakarta'
+# title_addition = ' pada Skenario 1 Persimpangan dengan Serangan PGD'
+
+
+method_list = {
+    'FIXED': 'Fixed Time',
+    'STOCHASTIC': 'Random',
+    'MAXWAVE': 'Greedy',
+    'MAXPRESSURE': 'Max Pressure',
+    'FULLMAXPRESSURE': 'Max Pressure w/ All phases',
+    'IDQN': 'IDQN',
+    'IDDQN': 'IDDQN',
+    'IDDQN2': 'IDDQN2',
+    'IDDQN3': 'IDDQN3',
+    'IDQN2': 'IDQN2',
+    'MPLight': 'MPLight',
+    'MPLightFULL': 'Full State MPLight',
+    'FMA2C': 'FMA2C',
+    'IPPO': 'IPPO'
+}
+
+statics = ['MAXPRESSURE', 'STOCHASTIC', 'MAXWAVE', 'FIXED']
+
+num_n = -1
+num_episodes = 100
+fs = 21
+window_size = 5
+
+
+
+chart = {
+    'IDQN': {
+        'Average Queue': [],
+        'Average Delay': [],
+        'Average Wait': [],
+        'Average Trip Time': []
+    },
+    'IDDQN': {
+        'Average Queue': [],
+        'Average Delay': [],
+        'Average Wait': [],
+        'Average Trip Time': []
+    },
+    'IDDQN2': {
+        'Rata-rata Panjang Antrian': [],
+        'Rata-rata Waktu Tunda': [],
+        'Rata-rata Waktu Tunggu': [],
+        'Rata-rata Waktu Perjalanan': []
+    },
+    'IDDQN3': {
+        'Rata-rata Panjang Antrian': [],
+        'Rata-rata Waktu Tunda': [],
+        'Rata-rata Waktu Tunggu': [],
+        'Rata-rata Waktu Perjalanan': []
+    },
+}
+
+
+for met_i, metric_data in enumerate(metrics_data):
+    dqn_max = 0
+    descs = []
+    plt.gca().set_prop_cycle(None)
+    plt.figure(figsize=(10, 6))  # Set the figure size
+    for run_name in metric_data:
+        if '_yerr' not in run_name:
+            method_name = run_name.split('-')[0]
+            state_name = run_name.split('-')[1]
+            reward_name = run_name.split('-')[2]
+            desc = (run_name.split('-')[3])
+            label_name = f'{method_name} {state_name} {reward_name}'
+
+            if method_name == 'IDQN' or method_name == 'IDDQN':
+                # Set ylim to DQN max, it's approx. random perf.
+                dqn_max = np.max(metric_data[run_name])
+
+            # Fixed time isn't applicable to valid. scenario, skip color for consistency
+            if len(metric_data[run_name]) == 0:
+                plt.plot([], [])
+                plt.fill_between([], [], [])
+                continue
+
+            # Print out performance metric
+            err = metric_data.get(run_name + '_yerr')
+            if num_n == -1:
+                last_n_ind = np.argmin(metric_data[run_name])
+                last_n = metric_data[run_name][last_n_ind]
+            else:
+                last_n_ind = np.argmin(metric_data[run_name][-num_n:])
+                last_n = metric_data[run_name][-num_n:][last_n_ind]
+            last_n_err = 0 if err is None else err[last_n_ind]
+            avg_tot = np.mean(metric_data[run_name])
+            avg_tot = np.round(avg_tot, 2)
+            last_n = np.round(last_n, 2)
+            last_n_err = np.round(last_n_err, 2)
+
+            # Print stats
+            if method_name in statics:
+                # print('{} {}'.format(method_list[method_name], avg_tot))
+                do_nothing = 0
+            else:
+                # print(
+                #     '{} {} +- {}'.format(method_list[method_name], last_n, last_n_err))
+                if not (map == 'grid4x4' or map == 'arterial4x4'):
+                    chart[method_list[method_name]][metrics_name[met_i]].append(
+                        str(last_n))  # +' $\pm$ '+str(last_n_err)
+
+            # Build plots
+            if method_name in statics:
+                plt.plot([avg_tot]*num_episodes,
+                            '--', label=method_list[method_name])
+                plt.fill_between([], [], [])      # Advance color cycle
+            elif not ('FMA2C' in method_name in method_name):
+                windowed = []
+                queue = deque(maxlen=window_size)
+                std_q = deque(maxlen=window_size)
+
+                windowed_yerr = []
+                x = []
+                for i, eps in enumerate(metric_data[run_name]):
+                    x.append(i)
+                    queue.append(eps)
+                    windowed.append(np.mean(queue))
+                    if err is not None:
+                        std_q.append(err[i])
+                        windowed_yerr.append(np.mean(std_q))
+
+                windowed = np.asarray(windowed)
+                if err is not None:
+                    windowed_yerr = np.asarray(windowed_yerr)
+                    low = windowed - windowed_yerr
+                    high = windowed + windowed_yerr
+                else:
+                    low = windowed
+                    high = windowed
+                # print(windowed)
+                plt.plot(windowed, label=desc, linewidth=2)
+                plt.fill_between(x, low, high, alpha=0.4)
+
+    plt.yticks()
+    plt.xlabel('Episode', fontsize=14)
+    plt.ylabel(metrics_name[met_i], fontsize=14)
+    plt.title(metrics_name[met_i] + title_addition, fontsize=16)
+    plt.grid(True, which='both', linestyle='--', linewidth=0.5)
+    plt.legend(fontsize=12)
+    plt.tight_layout()
+    bot, top = plt.ylim()
+    if bot < 0:
+        bot = 0
+    file_path = os.path.join(save_dir, metrics_name[met_i] + '.png')
+    plt.savefig(file_path, dpi=300, transparent=True)
+   
+    plt.clf()

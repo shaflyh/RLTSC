@@ -15,3 +15,42 @@ python main.py --agent IDDQN2 --map ingolstadt7 --name "Robust 1000" --load True
 python main.py --agent IDDQN2 --map cologne3 --name "Robust 10k"
 python main.py --agent IDDQN2 --map cologne3 --name "Standard 10k"
 
+python main.py --agent IDDQN5 --map ingolstadt1 --name "Pelatihan Robas"
+python main.py --agent IDDQN5 --map ingolstadt1 --name "Pelatihan Standar"
+
+
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Robust" --load True
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Robust" --load True --attack PGD
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Robust 0.1" --load True --attack PGD
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Robust 0.15" --load True --attack PGD
+
+
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Standard" --load True
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Standard" --load True --attack PGD
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Standard 0.1" --load True --attack PGD
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Standard 0.15" --load True --attack PGD
+python main.py --agent IDDQN6 --map ingolstadt1 --name "Standard Video" --load True --gui True
+
+
+
+python main.py --agent IDDQN2 --map ingolstadt1 --name "Robust ε=0.05" --attack PGD --load True
+python main.py --agent IDDQN2 --map ingolstadt1 --name "Standard ε=0.05" --attack PGD --load True
+python main.py --agent IDDQN2 --map ingolstadt1 --name "Robas" --load True
+python main.py --agent IDDQN2 --map ingolstadt1 --name "Standar" --load True
+
+
+python main.py --agent IDDQN5 --map ingolstadt7 --name "Agen Standar" --load True
+python main.py --agent IDDQN5 --map ingolstadt7 --name "Agen Robas" --load True
+python main.py --agent IDDQN5 --map ingolstadt7 --name "Agen Standar" --load True --attack PGD
+python main.py --agent IDDQN5 --map ingolstadt7 --name "Agen Robas" --load True --attack PGD
+
+python main.py --agent IDDQN5 --map jakarta1 --name "Agen Standar" --load True
+python main.py --agent IDDQN5 --map jakarta1 --name "Agen Robas" --load True
+python main.py --agent IDDQN5 --map jakarta1 --name "Agen Standar" --load True --attack PGD
+python main.py --agent IDDQN5 --map jakarta1 --name "Agen Robas" --load True --attack PGD
+
+
+python main.py --agent IDDQN5 --map jakarta --name "Standar" --load True
+python main.py --agent IDDQN5 --map jakarta --name "Robas" --load True
+python main.py --agent IDDQN5 --map jakarta --name "Standar" --load True --attack PGD
+python main.py --agent IDDQN5 --map jakarta --name "Robas" --load True --attack PGD

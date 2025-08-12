@@ -25,13 +25,13 @@ def main():
                     help='Type of agent to use in the simulation.')
     ap.add_argument("--trials", type=int, default=1,
                     help='Number of simulation trials to run.')
-    ap.add_argument("--eps", type=int, default=100,
+    ap.add_argument("--eps", type=int, default=3,
                     help='Number of episodes per trial.')
     ap.add_argument("--procs", type=int, default=1,
                     help='Number of processes to use for parallel execution. Set to 1 to run sequentially.')
     ap.add_argument("--map", type=str, default='ingolstadt1',
                     choices=['grid4x4', 'arterial4x4', 'ingolstadt1', 'ingolstadt7', 'ingolstadt21',
-                             'cologne1', 'cologne3', 'cologne8', 'jakarta', 'jakarta1'],
+                             'cologne1', 'cologne3', 'cologne8', 'jakarta', 'jakarta1', 'jakarta2'],
                     help='The map configuration to use for the simulation.')
     ap.add_argument("--pwd", type=str, default=os.path.dirname(__file__),
                     help='Path to the directory where the script is located.')

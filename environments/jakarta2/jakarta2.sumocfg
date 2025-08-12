@@ -1,0 +1,15 @@
+<configuration>
+    <input>
+        <net-file value="jakarta2.net.xml"/>
+        <route-files value="jakarta2.rou.xml"/>
+        <gui-settings-file value="guisettings.cfg"/>
+    </input>
+    <time>
+        <begin value="21600"/>
+        <end value="32400"/>
+    </time>
+    <output>
+        <summary value = "output/summarydqn.xml"/>
+        <statistic-output value = "output/statisticdqn.xml"/>
+    </output>
+</configuration>

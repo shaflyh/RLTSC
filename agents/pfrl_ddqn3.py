@@ -41,6 +41,10 @@ class IDDQN3(IndependentAgent):
 class DuelingDQN(nn.Module):
     def __init__(self, in_channels, h, w, num_actions):
         super(DuelingDQN, self).__init__()
+        print(in_channels)
+        print(h)
+        print(w)
+        
         self.conv = nn.Sequential(
             nn.Conv2d(in_channels, 32, kernel_size=(2, 2)),  # Reduced complexity if needed
             nn.ReLU(),

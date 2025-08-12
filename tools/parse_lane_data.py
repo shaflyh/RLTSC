@@ -3,8 +3,9 @@ import csv
 import os
 
 # Path to your .net.xml file
-# xml_file_path = 'tools/data/Jakarta Blocked3.xml'
-xml_file_paths = ['tools/data/Standard agent test.xml', 'tools/data/Robust agent test.xml', 'tools/data/Standard agent PGD attack.xml', 'tools/data/Robust agent PGD attack.xml']
+# xml_file_path = 'tools/data/Jakarta Fixed.xml'
+# xml_file_paths = ['tools/data/Standard training.xml', 'tools/data/Robust training.xml']
+xml_file_paths = ['tools/data/Jakarta Fixed Time.xml']
 
 def parse_xml_to_csv(xml_data, csv_filename):
     # Parse the XML data

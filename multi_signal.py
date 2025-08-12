@@ -104,16 +104,40 @@ class MultiSignal(gym.Env):
             self.sumo.simulationStep()
     
     def create_additional_file(self, filename):
-        # Create additional xml file for output lane data and edge data
+        # Ensure the directory for storing output files exists
         save_path = os.path.join(self.log_dir, self.connection_name, 'lanedata')
-        # save_path = os.path.join(self.log_dir, self.connection_name, 'edgedata')
+        save_path2 = os.path.join(self.log_dir, self.connection_name, 'tlsState')
+        
         if not os.path.exists(save_path):
             os.makedirs(save_path)
+        if not os.path.exists(save_path2):
+            os.makedirs(save_path2)
+            
+            
         lane_data_output = os.path.join(save_path, 'lanedata_' + str(self.run) + '.xml')
-        # edge_data_output = os.path.join(self.log_dir, self.connection_name, 'edgedata_' + str(self.run) + '.xml')
+        
         root = Element('additional')
+        # Add lane data output configuration
         lane_data = SubElement(root, 'laneData', id=self.map_name, file=lane_data_output, freq="300", writeAttributes="laneDensity entered departed left arrived")
-        # edge_data = SubElement(root, 'edgeData', id=self.map_name, file=edge_data_output, freq="300")
+        
+        tls_output = os.path.join(save_path2, 'tl_1_' + str(self.run) + '.xml')
+        timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="gneJ207", dest=tls_output) # Ingolstadt1
+        
+        # tls_outputs = []
+        # for num in range(1, 8):
+        #     tls_outputs.append(os.path.join(save_path2, f'{self.run}_tl_{num}.xml'))        
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="cluster_1757124350_1757124352", dest=tls_outputs[0]) # Ingolstadt7
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="gneJ143", dest=tls_outputs[1]) # Ingolstadt7
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="gneJ207", dest=tls_outputs[2]) # Ingolstadt7
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="cluster_306484187_cluster_1200363791_1200363826_1200363834_1200363898_1200363927_1200363938_1200363947_1200364074_1200364103_1507566554_1507566556_255882157_306484190", dest=tls_outputs[3]) # Ingolstadt7
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="32564122", dest=tls_outputs[4]) # Ingolstadt7
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="gneJ260", dest=tls_outputs[5]) # Ingolstadt7
+        # timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source="gneJ210", dest=tls_outputs[6]) # Ingolstadt7
+        
+        # for num in range(1, 32):
+        #     tls_output = (os.path.join(save_path2, f'{self.run}_tl_{num}.xml'))        
+        #     timed_event = SubElement(root, 'timedEvent', type="SaveTLSStates", source=f"tl_{num}", dest=tls_output)
+       
         tree = ElementTree(root)
         tree.write(filename)
     

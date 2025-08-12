@@ -17,7 +17,7 @@ for map in maps:
     # Define the command as a list of arguments
     command = ["python", "-u", "metrics/read.py", "--map", map]
     command2 = ["python", "-u", "metrics/graph.py", "--map", map]
-    command3 = ["python", "-u", "metrics/summary.py", "--map", map]
+    command3 = ["python", "-u", "metrics/summary3.py", "--map", map]
     
     # Run the command
     # result = subprocess.run(command, capture_output=True, text=True)
@@ -50,16 +50,16 @@ for map in maps:
         if process.returncode and process.returncode != 0:
             print(f"Command {' '.join(command)} failed with exit status {process.returncode}")
     
-    # # Run the command
-    # with subprocess.Popen(command3, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
-    #     # Print standard output
-    #     for line in process.stdout:
-    #         print(line, end="")
+    # Run the command
+    with subprocess.Popen(command3, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+        # Print standard output
+        for line in process.stdout:
+            print(line, end="")
 
-    #     # Print standard error
-    #     for line in process.stderr:
-    #         print("Error:", line, end="")
+        # Print standard error
+        for line in process.stderr:
+            print("Error:", line, end="")
 
-    #     # Check if the process has exited with a non-zero status
-    #     if process.returncode and process.returncode != 0:
-    #         print(f"Command {' '.join(command)} failed with exit status {process.returncode}")
+        # Check if the process has exited with a non-zero status
+        if process.returncode and process.returncode != 0:
+            print(f"Command {' '.join(command)} failed with exit status {process.returncode}")

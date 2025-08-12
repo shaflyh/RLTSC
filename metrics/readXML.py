@@ -92,7 +92,7 @@ def readXML(map_name):
                     average = total / num_trips
                     average_per_episode.append(average)
                 except ET.ParseError as e:
-                    raise (e)
+                    # raise (e)
                     break
 
             # run_name = split_name[0]+' '+split_name[2]+' '+split_name[3]+' '+split_name[4]

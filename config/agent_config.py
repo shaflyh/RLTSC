@@ -177,6 +177,17 @@ agent_configs = {
         'EPS_END': 0.05,
         'TARGET_UPDATE': 500
     },
+    'IDDQN6': {
+        'agent': IDDQN3,
+        'state': states.queue_wait_norm,
+        'reward': rewards.queue,
+        'max_distance': 100,
+        'BATCH_SIZE': 128,
+        'GAMMA': 0.99,
+        'EPS_START': 1.0,
+        'EPS_END': 0.05,
+        'TARGET_UPDATE': 500
+    },
     'IDDQN2P': {
         'agent': IDDQN2,
         'state': states.mplight,

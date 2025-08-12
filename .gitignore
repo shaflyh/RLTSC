@@ -143,3 +143,4 @@ old_results/
 metrics/**/
 process_results/
 tools/data
+output/

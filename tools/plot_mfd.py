@@ -2,12 +2,35 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import datetime
 import math
+import matplotlib.colors as mcolors
 
 csv_lanelength = 'environments/jakarta/lane-length-new.csv'
 # csv_list = ['lane-data_jkt_blocker.csv','lane-data_jkt_fixed.csv', 'lane-data_jkt_fixed2.csv', 'lane-data_jkt_blocker2.csv',]
 # csv_list = ['Jakarta Normal.csv','Jakarta Blocked 2 Lanes.csv','Jakarta Blocked 3 Lanes.csv']
-csv_list = ['tools/data/Jakarta Normal.csv','tools/data/Standard agent test.csv', 'tools/data/Robust agent test.csv', 'tools/data/Standard agent PGD attack.csv', 'tools/data/Robust agent PGD attack.csv']
-# csv_list = ['lane_ids.csv']
+# csv_list = ['tools/data/Jakarta Normal.csv','tools/data/Standard agent test.csv', 'tools/data/Robust agent test.csv', 'tools/data/Standard agent PGD attack.csv', 'tools/data/Robust agent PGD attack.csv']
+
+# csv_list = ['tools/data/Jakarta Fixed.csv','tools/data/Jakarta Fixed Time.csv','tools/data/Standard training.csv', 'tools/data/Robust training.csv', 'tools/data/Robust agent test.csv',
+#             'tools/data/Robust agent PGD attack.csv','tools/data/Standard agent test.csv','tools/data/Standard agent PGD attack.csv',]
+# name_list = ['Fixed Time', 'Fixed Time 2','Standar', 'Robas', 'Robas test', 'Robas PGD', 'Standar Test', 'Standar PGD']
+
+# csv_list = ['tools/data/Jakarta Fixed Time.csv','tools/data/Standard training.csv', 'tools/data/Robust training.csv','tools/data/Standard agent PGD attack.csv',
+#             'tools/data/Robust agent PGD attack.csv',]
+# name_list = ['Fixed Time', 'Agen Standar', 'Agen Robas', 'Agen Standar PGD', 'Agen Robas PGD']
+
+csv_list = ['tools/data/Jakarta Fixed Time.csv','tools/data/Standard training.csv', 'tools/data/Robust training.csv']
+name_list = ['Fixed Time', 'Agen Standar', 'Agen Robas']
+
+# csv_list = ['tools/data/Standard agent PGD attack.csv',
+#             'tools/data/Robust agent PGD attack.csv',]
+# name_list = ['Agen Standar ε=0.05', 'Agen Robas ε=0.05']
+
+# csv_list = ['tools/data/Standard training.csv', 'tools/data/Robust training.csv',
+#             'tools/data/Standard agent PGD attack.csv', 'tools/data/Robust agent PGD attack.csv',]
+# name_list = ['Agen Standar', 'Agen Robas', 'Agen Standar PGD', 'Agen Robas PGD']
+
+plot_title = 'MFD Skenario Kota Jakarta'
+# plot_title = 'MFD Skenario Kota Jakarta dengan Serangan PGD'
+
 # print(csv_lanelength)
 # print(csv_list[0])
 
@@ -87,6 +110,7 @@ Qn = {}
 Kn = {}
 
 for i, csv in enumerate(csv_list):
+    print(csv_list)
     time_list[csv], flowdensity_time[csv] = get_data_group(csv)
     Qn[i], Kn[i] = get_MFD_property(
         time_list[csv], flowdensity_time[csv], total_lane_length, lane_length_dict)
@@ -114,19 +138,24 @@ ticks_list = [str(n)+':00:00' for n in range(6, 24, list_interval)]
 ticks_list_y = [d for d in range(0, 250, 50)]
 
 
-
+default_colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 for i, csv in enumerate(csv_list):
     print(sum(Kn[i]))
     print(max(Kn[i]))
     print(sum(Qn[i]))
     print(max(Qn[i]))
-    plt.scatter(Kn[i], Qn[i], label=csv, s=5)
+    # plt.scatter(Kn[i], Qn[i], label=name_list[i], s=10, color=default_colors[i+1])
+    plt.scatter(Kn[i], Qn[i], label=name_list[i], s=10, color=default_colors[i])
 plt.yticks(ticks_list_y)
-plt.title('Macroscopic Fundamental Diagram')
-plt.xlabel('Network Density (veh/km)')
-plt.ylabel('Network Flow (veh/hr)')
+plt.title(plot_title)
+# plt.xlabel('Network Density (veh/km)')
+# plt.ylabel('Network Flow (veh/hr)')
+plt.xlabel('Kepadatan Jaringan (kendaraan/km)')
+plt.ylabel('Aliran Jaringan (kendaraan/jam)')
 plt.legend(loc='upper right', frameon=False)
-plt.show()
+# plt.savefig('./tools/plot_mfd.png', dpi=300, transparent=True)
+plt.savefig('./tools/plot_mfd.png', dpi=300)
+# plt.show()
 
 
 '''

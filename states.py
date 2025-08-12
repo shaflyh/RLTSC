@@ -93,6 +93,25 @@ def all_norm(signals):
         observations[signal_id] = np.expand_dims(np.asarray(obs), axis=0)
     return observations
 
+def queue_wait_norm(signals):
+    observations = dict()
+    for signal_id in signals:
+        signal = signals[signal_id]
+        obs = []
+        act_index = signal.phase
+        for i, lane in enumerate(signal.lanes):
+            lane_obs = []
+            if i == act_index:
+                lane_obs.append(1)
+            else:
+                lane_obs.append(0)
+            
+            lane_obs.append(signal.full_observation[lane]['total_wait'] / 100)
+            lane_obs.append((signal.full_observation[lane]['queue']) / 100)
+            obs.append(lane_obs)
+        observations[signal_id] = np.expand_dims(np.asarray(obs), axis=0)
+    return observations
+
 def pressure_queue(signals):
     observations = dict()
     for signal_id in signals:

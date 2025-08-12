@@ -8,7 +8,7 @@ import time
 import typing
 from logging import Logger, getLogger
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
-
+import csv
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -269,6 +269,11 @@ class DQN(agent.AttributeSavingMixin, agent.BatchAgent):
         self.train_recurrent_states: Any = None
         self.train_prev_recurrent_states: Any = None
         self.test_recurrent_states: Any = None
+        
+        self.csv_file = open('epsilon_values.csv', mode='a', newline='')  # Buka file di mode append
+        self.csv_writer = csv.writer(self.csv_file)
+        self.csv_writer.writerow(['Step', 'Epsilon'])  # Menulis header jika perlu
+
 
         # Error checking
         if (
@@ -276,6 +281,9 @@ class DQN(agent.AttributeSavingMixin, agent.BatchAgent):
             and self.replay_buffer.capacity < self.replay_updater.replay_start_size
         ):
             raise ValueError("Replay start size cannot exceed replay buffer capacity.")
+        
+    def __del__(self):
+        self.csv_file.close()  # Pastikan file ditutup saat objek dihapus
 
     @property
     def cumulative_steps(self) -> int:
@@ -357,6 +365,7 @@ class DQN(agent.AttributeSavingMixin, agent.BatchAgent):
         # loss = self._compute_standard_loss(exp_batch)
         # loss = self._compute_robust_loss(exp_batch, 5/100, 0.2)
         # loss = self._compute_robust_loss(exp_batch, 5/100, 0.5)
+        # loss = self._compute_robust_loss(exp_batch, 5/100, 0.9)
         
         if has_weight:
             assert isinstance(self.replay_buffer, PrioritizedReplayBuffer)
@@ -534,7 +543,9 @@ class DQN(agent.AttributeSavingMixin, agent.BatchAgent):
         attack_eps_scheduler = EpsilonScheduler("smoothed", self.replay_start_size, attack_epsilon_schedule, 0, 
                                                 attack_epsilon_end, attack_epsilon_schedule)
         attack_epsilon = attack_eps_scheduler.get_eps(0, self.cumulative_steps)
-        # print(attack_epsilon)
+
+        # Menyimpan attack_epsilon ke CSV
+        # self.csv_writer.writerow([self.cumulative_steps, attack_epsilon])
 
         value, advs = self.model.get_value_adv(batch_state)
         q_values = value + advs

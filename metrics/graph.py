@@ -48,6 +48,25 @@ window_size = 5
 metrics_data = [queue, timeLoss, duration, waitingTime]
 metrics_name = ['Average Queue', 'Average Delay',
                 'Average Trip Time', 'Average Wait']
+# metrics_name = ['Rata-rata Panjang Antrian', 'Rata-rata Waktu Tunda',
+#                 'Rata-rata Waktu Perjalanan', 'Rata-rata Waktu Tunggu']
+title_addition = ' Over Episodes'
+
+# title_addition = ' pada Pelatihan Skenario 7 Persimpangan'
+# title_addition = ' pada Pengujian Skenario 1 Persimpangan'
+# title_addition = ' pada Skenario 1 Persimpangan dengan Serangan PGD'
+# title_addition = ' pada Skenario 7 Persimpangan dengan Gangguan'
+
+
+# title_addition = ' pada Pelatihan Variasi Nilai κ'
+# title_addition = ' pada Pengujian Variasi Nilai κ'
+# title_addition = ' pada Pengujian Variasi Nilai κ dengan Serangan PGD'
+
+# title_addition = ' pada Pelatihan Skenario Kota Jakarta'
+# title_addition = ' pada Pengujian Skenario Kota Jakarta'
+# title_addition = ' pada Skenario 1 Persimpangan dengan Serangan PGD'
+# title_addition = ' pada Skenario 7 Persimpangan dengan Gangguan'
+
 
 chart = {
     'IDQN': {
@@ -68,31 +87,13 @@ chart = {
         'Average Wait': [],
         'Average Trip Time': []
     },
+    'IDDQN22': {
+        'Rata-rata Panjang Antrian': [],
+        'Rata-rata Waktu Tunda': [],
+        'Rata-rata Waktu Tunggu': [],
+        'Rata-rata Waktu Perjalanan': []
+    },
     'IDDQN3': {
-        'Average Queue': [],
-        'Average Delay': [],
-        'Average Wait': [],
-        'Average Trip Time': []
-    },
-    'IPPO': {
-        'Average Queue': [],
-        'Average Delay': [],
-        'Average Wait': [],
-        'Average Trip Time': []
-    },
-    'MPLight': {
-        'Average Queue': [],
-        'Average Delay': [],
-        'Average Wait': [],
-        'Average Trip Time': []
-    },
-    'FMA2C': {
-        'Average Queue': [],
-        'Average Delay': [],
-        'Average Wait': [],
-        'Average Trip Time': []
-    },
-    'Full State MPLight': {
         'Average Queue': [],
         'Average Delay': [],
         'Average Wait': [],
@@ -102,28 +103,17 @@ chart = {
 
 
 for met_i, metric_data in enumerate(metrics_data):
-    # print('\n--------------------------')
-    # print(f'Metrics: {metrics_name[met_i]}')
-    # print()
     dqn_max = 0
     descs = []
     plt.gca().set_prop_cycle(None)
-    # plt.figure(figsize=(8, 4)) 
     plt.figure(figsize=(10, 6))  # Set the figure size
     for run_name in metric_data:
-        # print(f'\nResult: {run_name}')
         if '_yerr' not in run_name:
             method_name = run_name.split('-')[0]
             state_name = run_name.split('-')[1]
             reward_name = run_name.split('-')[2]
             desc = (run_name.split('-')[3])
             label_name = f'{method_name} {state_name} {reward_name}'
-            
-            # print('---------------------')
-            # print('method: ' + method_name)
-            # print('map: ' + map_name)
-            # print('state: ' + state_name)
-            # print('reward: ' + reward_name)
 
             if method_name == 'IDQN' or method_name == 'IDDQN':
                 # Set ylim to DQN max, it's approx. random perf.
@@ -149,9 +139,6 @@ for met_i, metric_data in enumerate(metrics_data):
             last_n = np.round(last_n, 2)
             last_n_err = np.round(last_n_err, 2)
 
-            # last_n = np.round(np.mean(err), 2) if err is not None else 0
-            # last_n = last_n_ind
-
             # Print stats
             if method_name in statics:
                 # print('{} {}'.format(method_list[method_name], avg_tot))
@@ -168,7 +155,6 @@ for met_i, metric_data in enumerate(metrics_data):
                 plt.plot([avg_tot]*num_episodes,
                             '--', label=method_list[method_name])
                 plt.fill_between([], [], [])      # Advance color cycle
-            # elif not ('FMA2C' in method_name or 'IPPO' in method_name):
             elif not ('FMA2C' in method_name in method_name):
                 windowed = []
                 queue = deque(maxlen=window_size)
@@ -195,47 +181,20 @@ for met_i, metric_data in enumerate(metrics_data):
                 # print(windowed)
                 plt.plot(windowed, label=desc, linewidth=2)
                 plt.fill_between(x, low, high, alpha=0.4)
-            else:
-                if method_name == 'FMA2C':  # Skip pink in color cycle
-                    plt.plot([], [])
-                    plt.fill_between([], [], [])
-                # method_name = run_name.split(' ')[0]
-                x = [num_episodes-1, num_episodes]
-                y = [last_n]*2
-                # plt.plot(x, y, label=method_list[method_name])
-                plt.plot(x, y, label=descs, color='b', linewidth=2)
-                plt.fill_between([], [], [])  # Advance color cycle
 
-    points = np.asarray([0, 20, 40, 60, 80, 100, num_episodes])
-    # labels = ('0', '20', '40', '60', '80', '100', '..1400')
     plt.yticks()
-    # plt.xticks(points, labels)
     plt.xlabel('Episode', fontsize=14)
     plt.ylabel(metrics_name[met_i], fontsize=14)
-    # plt.ylabel('Delay (s)')
-    # plt.title(
-    #     f'{metrics_name[met_i]} {graph_map_title[map]}')
-    plt.title(metrics_name[met_i] + ' Over Episodes', fontsize=16)
-    # plt.tight_layout(rect=[0, 0, 0.6, 1]) 
+    plt.title(metrics_name[met_i] + title_addition, fontsize=16)
     plt.grid(True, which='both', linestyle='--', linewidth=0.5)
     plt.legend(fontsize=12)
     plt.tight_layout()
-    # plt.ylim(top=3)
-    # plt.legend(loc='upper left', bbox_to_anchor=(1, 1))
     bot, top = plt.ylim()
     if bot < 0:
         bot = 0
-    # plt.ylim(0, dqn_max)
     file_path = os.path.join(save_dir, metrics_name[met_i] + '.png')
-    plt.savefig(file_path, dpi=300)
-    # print(args.show)
-    # is_show = False
+    plt.savefig(file_path, dpi=300, transparent=True)
     if args.show:
         plt.show()
     else:
         plt.clf()
-
-# for method_name in chart:
-#     print(method_name)
-#     for met in metrics_name:
-#         print(met, ' & ', ' & '.join(chart[method_name][met]), '\\\\')
